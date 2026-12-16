@@ -541,7 +541,7 @@ def page_dashboard(dataset, report: ReportData | None) -> None:
                 trend = store_monthly(report.details)
                 st.altair_chart(store_trend_chart(trend), width="stretch")
             st.dataframe(
-                report.stores[["順位", STORE, "売上金額", "販売数量", "明細件数", "構成比", "平均明細金額"]],
+                report.stores[["順位", STORE, "売上金額", "販売数量", "明細件数", "構成比", "平均明細金額"]].round({"平均明細金額": 0}),
                 hide_index=True,
                 width="stretch",
                 column_config={"売上金額": YEN, "販売数量": YEN, "明細件数": YEN, "構成比": PERCENT, "平均明細金額": YEN},
