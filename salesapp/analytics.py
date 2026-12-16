@@ -123,9 +123,9 @@ def monthly_summary(base: pd.DataFrame, start: date | None = None, end: date | N
             "販売数量": monthly["販売数量"].to_numpy(),
             "明細件数": monthly["明細件数"].to_numpy(),
             "前月売上": prev.to_numpy(),
-            "前月比": [_rate(c, p) for c, p in zip(sales, prev)],
+            "前月比": pd.array([_rate(c, p) for c, p in zip(sales, prev)], dtype="float64"),
             "前年同月売上": yoy.to_numpy(),
-            "前年同月比": [_rate(c, p) for c, p in zip(sales, yoy)],
+            "前年同月比": pd.array([_rate(c, p) for c, p in zip(sales, yoy)], dtype="float64"),
             "注記": "",
         }
     )

@@ -18,6 +18,7 @@ import pandas as pd
 import streamlit as st
 
 from salesapp import __version__
+from salesapp.ai_insights import ai_status, build_ai_payload, generate_ai_comment, local_insights, payload_text
 from salesapp.analytics import NOTE_NO_DATA, date_range, format_rate, format_yen, store_monthly
 from salesapp.charts import monthly_chart, ranking_chart, store_trend_chart
 from salesapp.issues import ERROR, WARNING, issues_to_frame
@@ -35,13 +36,15 @@ PAGE_MAPPING = "列名マッピング"
 PAGE_QUALITY = "データ品質"
 PAGE_DASHBOARD = "ダッシュボード"
 PAGE_REPORT = "レポート出力"
-PAGES = [PAGE_IMPORT, PAGE_MAPPING, PAGE_QUALITY, PAGE_DASHBOARD, PAGE_REPORT]
+PAGE_AI = "AI分析（任意）"
+PAGES = [PAGE_IMPORT, PAGE_MAPPING, PAGE_QUALITY, PAGE_DASHBOARD, PAGE_REPORT, PAGE_AI]
 PAGE_ICONS = {
     PAGE_IMPORT: ":material/upload_file:",
     PAGE_MAPPING: ":material/swap_horiz:",
     PAGE_QUALITY: ":material/fact_check:",
     PAGE_DASHBOARD: ":material/monitoring:",
     PAGE_REPORT: ":material/description:",
+    PAGE_AI: ":material/lightbulb:",
 }
 NONE_OPTION = "（選択しない）"
 MAX_ISSUES_SHOWN = 1000
@@ -600,6 +603,57 @@ def page_report(dataset, report: ReportData | None) -> None:
         st.caption("Excel：概要・月別売上・商品別ランキング・店舗別（店舗列がある場合）・明細のシートとグラフ。PDF：A4の報告用資料。")
 
 
+# ---- ページ：AI分析（任意） -----------------------------------------------------------------
+
+
+def page_ai(dataset, report: ReportData | None) -> None:
+    ss = st.session_state
+    st.header("AI分析（任意）")
+    if report is None:
+        show_not_ready(dataset)
+        return
+    st.caption(md(f"対象期間：{report.period_label}　／　店舗：{report.store_label}"))
+
+    with st.container(border=True):
+        st.subheader("自動所見")
+        st.caption("集計値から機械的に作成した所見です（外部への送信なし）。原因の推測は含みません。")
+        for line in local_insights(report):
+            st.markdown("- " + md(line))
+
+    with st.container(border=True):
+        st.subheader("AIによる分析コメント")
+        status = ai_status()
+        if not status.enabled:
+            st.info(status.reason)
+            st.caption(
+                "AI機能は既定で無効です。有効にすると、下で確認できる「集計値」だけを外部のAIサービス（Anthropic社のClaude API）へ送信します。"
+                "明細データ・ファイル名は送信しません。設定方法は README の「AI分析（任意機能）」を参照してください。"
+            )
+            return
+        st.caption(f"送信先：Anthropic Claude API（モデル：{status.model}）。明細データ・ファイル名は送信しません。")
+        mask = st.checkbox("商品名・店舗名を伏せて送信する（「商品1」「店舗A」などに置き換え）", value=True, key="ai_mask")
+        payload = build_ai_payload(report, mask_names=mask)
+        text = payload_text(payload)
+        with st.expander("送信する内容を確認する（この内容だけが送信されます）", expanded=False):
+            st.code(text, language="json")
+        consent = st.checkbox("上記の送信内容を確認し、外部のAIサービスへ送信することに同意します", key="ai_consent")
+        payload_key = hashlib.sha256(text.encode()).hexdigest()
+        if st.button("AIコメントを作成する", type="primary", disabled=not consent):
+            with st.spinner("AIが分析しています…"):
+                ss["ai_result"] = (payload_key, generate_ai_comment(payload, consent=consent))
+        cached = ss.get("ai_result")
+        if cached and cached[0] == payload_key:
+            result = cached[1]
+            if result.error:
+                st.warning(result.error)
+            else:
+                st.markdown(md(result.text).replace("\n", "  \n"))
+                st.caption(
+                    f"生成：{result.model}。AIによる参考コメントです。数値は上の集計結果・レポートで必ず確認してください。"
+                    "原因や施策は仮説であり、データだけでは判断できません。"
+                )
+
+
 # ---- 画面全体 ----------------------------------------------------------------------------
 
 
@@ -627,7 +681,7 @@ def main() -> None:
 
     page = st.session_state.page
     report = None
-    if page in (PAGE_DASHBOARD, PAGE_REPORT) and dataset.ok:
+    if page in (PAGE_DASHBOARD, PAGE_REPORT, PAGE_AI) and dataset.ok:
         start, end, stores = sidebar_filters(dataset)
         report = current_report(dataset, data_key, start, end, stores)
 
@@ -644,6 +698,8 @@ def main() -> None:
         page_dashboard(dataset, report)
     elif page == PAGE_REPORT:
         page_report(dataset, report)
+    elif page == PAGE_AI:
+        page_ai(dataset, report)
 
 
 main()
