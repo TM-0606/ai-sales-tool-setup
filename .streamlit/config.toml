@@ -15,3 +15,11 @@ enableXsrfProtection = true
 [client]
 # 右上の「Deploy」（Streamlit Community Cloud へ公開する）ボタンなど、開発者向けメニューを隠す
 toolbarMode = "minimal"
+
+[theme]
+# 業務システム向けの落ち着いた配色（青系1色＋グレー）
+base = "light"
+primaryColor = "#2F6FB3"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4F6FA"
+textColor = "#1F2933"

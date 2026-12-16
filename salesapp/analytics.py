@@ -195,6 +195,8 @@ def previous_year_comparison(base: pd.DataFrame, start: date, end: date, current
     """表示期間と、その1年前の同じ期間を比べる。1年前の期間全体がデータの範囲内のときだけ算出する。"""
     prev_start = (pd.Timestamp(start) - pd.DateOffset(years=1)).date()
     prev_end = (pd.Timestamp(end) - pd.DateOffset(years=1)).date()
+    if base.empty:
+        return PeriodComparison(False, previous_start=prev_start, previous_end=prev_end)
     data_start, data_end = date_range(base)
     if prev_start < data_start or prev_end > data_end:
         return PeriodComparison(False, previous_start=prev_start, previous_end=prev_end)

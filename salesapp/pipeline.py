@@ -48,6 +48,23 @@ def read_all(files: list[tuple[str, bytes]], options: dict[str, FileOptions] | N
     return result
 
 
+def resolve_mapping(table: RawTable, mappings: dict[tuple[str, ...], Mapping] | None) -> Mapping:
+    """様式ごとに指定されたマッピング。指定がなければ自動提案を使う。"""
+    return (mappings or {}).get(header_signature(table.header)) or suggest_mapping(table.header)
+
+
+def dataset_from_read(read: ReadAllResult, mappings: dict[tuple[str, ...], Mapping] | None = None) -> Dataset:
+    """読込結果を検証し、Dataset を作る。読込段階のエラーがあれば集計はしない。"""
+    sources = [(t, resolve_mapping(t, mappings)) for t in read.tables]
+    if not sources:
+        return build_dataset([], read.issues)
+    dataset = build_dataset(sources, read.issues)
+    if any(i.is_error for i in read.issues):
+        # 読めたファイルの検証結果はまとめて表示するが、集計結果は返さない
+        return Dataset(None, dataset.issues, dataset.optional_fields)
+    return dataset
+
+
 def load_dataset(
     files: list[tuple[str, bytes]],
     mappings: dict[tuple[str, ...], Mapping] | None = None,
@@ -57,11 +74,4 @@ def load_dataset(
 
     mappings は「列の並び（様式）→ マッピング」。指定がない様式は自動提案を使う。
     """
-    read = read_all(files, options)
-    mappings = mappings or {}
-    sources = [(t, mappings.get(header_signature(t.header)) or suggest_mapping(t.header)) for t in read.tables]
-    if any(i.is_error for i in read.issues):
-        # 読込段階のエラーがあっても、読めたファイルの検証結果はまとめて表示する
-        dataset = build_dataset(sources, read.issues) if sources else Dataset(None, read.issues)
-        return Dataset(None, dataset.issues, dataset.optional_fields)
-    return build_dataset(sources, read.issues)
+    return dataset_from_read(read_all(files, options), mappings)

@@ -11,3 +11,6 @@
 *.xlsx binary
 *.ttf binary
 *.pdf binary
+
+# デモ用サンプルは「Windowsで作られたファイル」を再現するため、改行コード・文字コードを変換しない
+sample_data/v2/** -text

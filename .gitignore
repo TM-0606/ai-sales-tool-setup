@@ -27,6 +27,7 @@ htmlcov/
 *.csv
 !sample_data/**/*.csv
 *.xlsx
+!sample_data/**/*.xlsx
 *.xls
 ~$*
 
