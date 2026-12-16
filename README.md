@@ -1,6 +1,6 @@
 # ai-sales-tool：中小企業向け 売上分析・Excel業務自動化システム
 
-[![tests](https://github.com/TM-0606/ai-sales-tool/actions/workflows/test.yml/badge.svg)](https://github.com/TM-0606/ai-sales-tool/actions/workflows/test.yml)
+[![tests](https://github.com/TM-0606/ai-sales-tool-setup/actions/workflows/test.yml/badge.svg)](https://github.com/TM-0606/ai-sales-tool-setup/actions/workflows/test.yml)
 
 ![ダッシュボード画面：架空のサンプルデータ3ファイル（CSV2・Excel1）を読み込み、総売上・売上明細件数・販売数量・平均明細金額・注文件数・平均注文額のKPIカードと、月別売上の棒グラフ・前年同月比の折れ線を表示している](docs/images/v2/02_dashboard.jpg)
 
@@ -144,8 +144,8 @@ flowchart LR
 ### Windows（PowerShell）
 
 ```powershell
-git clone https://github.com/TM-0606/ai-sales-tool.git
-cd ai-sales-tool
+git clone https://github.com/TM-0606/ai-sales-tool-setup.git
+cd ai-sales-tool-setup
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m streamlit run streamlit_app.py
@@ -154,8 +154,8 @@ py -3.13 -m venv .venv
 ### macOS / Linux
 
 ```bash
-git clone https://github.com/TM-0606/ai-sales-tool.git
-cd ai-sales-tool
+git clone https://github.com/TM-0606/ai-sales-tool-setup.git
+cd ai-sales-tool-setup
 python3.13 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m streamlit run streamlit_app.py

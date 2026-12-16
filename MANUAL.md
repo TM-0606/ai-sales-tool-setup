@@ -8,7 +8,7 @@
 
 ## 1. 起動する
 
-1. エクスプローラーでアプリのフォルダー（`ai-sales-tool`）を開き、アドレスバーに `powershell` と入力して Enter を押します。
+1. エクスプローラーでアプリのフォルダー（`ai-sales-tool-setup`）を開き、アドレスバーに `powershell` と入力して Enter を押します。
 2. 次の1行を貼り付けて Enter を押します。
 
    ```powershell
