@@ -22,10 +22,10 @@ from salesapp.ai_insights import ai_status, build_ai_payload, generate_ai_commen
 from salesapp.analytics import NOTE_NO_DATA, date_range, format_rate, format_yen, store_monthly
 from salesapp.charts import monthly_chart, ranking_chart, store_trend_chart
 from salesapp.issues import ERROR, WARNING, issues_to_frame
-from salesapp.loader import ENCODING_AUTO, ENCODING_LABELS, file_digest, file_kind, list_sheets, read_file
+from salesapp.loader import ENCODING_LABELS, file_digest, file_kind, list_sheets, read_file
 from salesapp.mapping import STANDARD_FIELDS, STORE, header_signature, validate_mapping
 from salesapp.pipeline import FileOptions, dataset_from_read, read_all, resolve_mapping
-from salesapp.reports import ReportData, prepare_report, report_filename, to_excel_report, to_pdf_report
+from salesapp.reports import LARGE_DETAIL_ROWS, ReportData, prepare_report, report_filename, to_excel_report, to_pdf_report
 
 ROOT = Path(__file__).resolve().parent
 SAMPLE_DIR = ROOT / "sample_data" / "v2"
@@ -575,10 +575,16 @@ def page_report(dataset, report: ReportData | None) -> None:
         )
         st.dataframe(info, hide_index=True, width="stretch")
 
-    key = ss["_report"][0]  # 条件（データ・期間・店舗）が変わったら作り直す
+    rows = len(report.details)
+    include_details = st.checkbox(
+        f"Excelレポートに明細シートを含める（{rows:,} 行）",
+        value=rows <= LARGE_DETAIL_ROWS,
+        help=f"明細が {LARGE_DETAIL_ROWS:,} 行を超えると作成に数十秒かかるため、既定では省略します。集計値は明細の有無に関係なく同じです。",
+    )
+    key = (ss["_report"][0], include_details)  # 条件（データ・期間・店舗・明細の有無）が変わったら作り直す
     if st.button("レポートを作成する", type="primary"):
         with st.spinner("作成しています…"):
-            ss["report_files"] = (key, report.created_at, to_excel_report(report), to_pdf_report(report))
+            ss["report_files"] = (key, report.created_at, to_excel_report(report, include_details), to_pdf_report(report))
     files = ss.get("report_files")
     if files and files[0] == key:
         _, created, xlsx, pdf = files

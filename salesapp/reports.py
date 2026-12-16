@@ -32,6 +32,8 @@ from .mapping import STORE
 FONT_PATH = Path(__file__).resolve().parent.parent / "assets" / "fonts" / "BIZUDGothic-Regular.ttf"
 FONT_NAME = "BIZUDGothic"
 PDF_TOP_PRODUCTS = 20
+# これを超える明細数では、Excelレポートの「明細」シートを既定で省略できるようにする（作成に時間がかかるため）
+LARGE_DETAIL_ROWS = 100_000
 
 
 @dataclass
@@ -116,8 +118,11 @@ def _comparison_text(c: PeriodComparison) -> str:
 # ---- Excel ------------------------------------------------------------------------
 
 
-def to_excel_report(report: ReportData) -> bytes:
-    """概要・月別売上・商品別ランキング・（店舗別）・明細のシートを持つExcelを作る。"""
+def to_excel_report(report: ReportData, include_details: bool = True) -> bytes:
+    """概要・月別売上・商品別ランキング・（店舗別）・明細のシートを持つExcelを作る。
+
+    include_details=False のときは明細シートを作らない（概要シートにその旨を記載する）。
+    """
     from openpyxl import Workbook
     from openpyxl.chart import BarChart, Reference
     from openpyxl.styles import Alignment, Font, PatternFill
@@ -160,6 +165,7 @@ def to_excel_report(report: ReportData) -> bytes:
         ("店舗", report.store_label),
         ("作成日時", f"{report.created_at:%Y-%m-%d %H:%M}"),
         ("対象ファイル", "、".join(report.source_files) if report.source_files else "—"),
+        ("明細シート", "あり" if include_details else f"省略（明細 {len(report.details):,} 行。画面の設定で含めることができます）"),
     ]
     for i, (k, v) in enumerate(info, start=3):
         ws.cell(row=i, column=1, value=k).font = bold
@@ -233,8 +239,9 @@ def to_excel_report(report: ReportData) -> bytes:
             ws.add_chart(chart, "H2")
 
     # 明細
-    ws = wb.create_sheet("明細")
-    write_table(ws, report.details, 1, {"日付": "yyyy-mm-dd", "数量": count, "単価": yen, "売上金額": yen})
+    if include_details:
+        ws = wb.create_sheet("明細")
+        write_table(ws, report.details, 1, {"日付": "yyyy-mm-dd", "数量": count, "単価": yen, "売上金額": yen})
 
     for sheet in wb.worksheets:
         _neutralize_formulas(sheet)

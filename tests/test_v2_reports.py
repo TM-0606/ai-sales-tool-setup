@@ -166,3 +166,12 @@ def test_pdf_empty_period():
 
 def test_report_filename():
     assert report_filename("pdf", datetime(2026, 12, 16, 9, 5)) == "売上レポート_20261216_0905.pdf"
+
+
+def test_excel_report_can_omit_details_without_changing_numbers():
+    report = make_report()
+    wb = openpyxl.load_workbook(io.BytesIO(to_excel_report(report, include_details=False)))
+    assert "明細" not in wb.sheetnames
+    summary = {r[0]: r[1] for r in wb["概要"].iter_rows(values_only=True) if r[0]}
+    assert summary["明細シート"].startswith("省略")
+    assert summary["総売上"] == 15500

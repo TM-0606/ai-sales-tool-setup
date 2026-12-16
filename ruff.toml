@@ -1,0 +1,9 @@
+# コードの静的チェック設定（CI で実行）
+line-length = 140
+target-version = "py313"
+# v1 の既存テストは変更しない方針のため対象外にする（tests/test_abnormal.py など）
+extend-exclude = ["tests/test_abnormal.py", "tests/test_app.py", "tests/test_sales.py", "tests/test_security.py"]
+
+[lint]
+select = ["E", "F", "W", "B", "UP"]
+ignore = ["E501", "B008", "B905"]

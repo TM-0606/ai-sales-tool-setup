@@ -1,0 +1,11 @@
+# 依存ライブラリと GitHub Actions の更新・脆弱性修正を Pull Request で知らせる
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: "/"
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly

@@ -6,6 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+
 from helpers import HEADER, ROWS, csv_bytes, sample_csv
 from streamlit.testing.v1 import AppTest
 
@@ -13,6 +14,11 @@ from salesapp import ai_insights
 from salesapp.ai_insights import DEFAULT_MODEL, ai_status, build_ai_payload, generate_ai_comment, local_insights, payload_text
 from salesapp.pipeline import load_dataset
 from salesapp.reports import prepare_report
+
+# 次のテストは anthropic ライブラリ（requirements-ai.txt）が必要。CI では常にインストールして実行する
+needs_sdk = pytest.mark.skipif(
+    __import__("importlib").util.find_spec("anthropic") is None, reason="anthropic 未インストール（pip install -r requirements-ai.txt）"
+)
 
 APP = str(Path(__file__).resolve().parent.parent / "streamlit_app.py")
 
@@ -49,6 +55,7 @@ def test_ai_requires_api_key():
     assert not ai_status({"SALES_AI_ENABLED": "1"}).enabled
 
 
+@needs_sdk
 def test_ai_enabled_with_flag_and_key():
     status = ai_status({"SALES_AI_ENABLED": "1", "ANTHROPIC_API_KEY": "dummy"})
     assert status.enabled and status.model == DEFAULT_MODEL
@@ -91,6 +98,7 @@ def test_no_consent_means_no_request():
     assert result.text is None and "同意" in result.error
 
 
+@needs_sdk
 def test_request_contents():
     client = FakeClient()
     payload = build_ai_payload(report_of())
@@ -104,16 +112,19 @@ def test_request_contents():
     assert payload_text(payload) in call["messages"][0]["content"], "画面で確認した内容と同じものを送る"
 
 
+@needs_sdk
 def test_refusal_is_handled():
     result = generate_ai_comment({"x": 1}, consent=True, client=FakeClient(stop_reason="refusal"))
     assert result.text is None and "応答を控えました" in result.error
 
 
+@needs_sdk
 def test_empty_answer_is_handled():
     result = generate_ai_comment({"x": 1}, consent=True, client=FakeClient(text=""))
     assert result.text is None
 
 
+@needs_sdk
 def test_truncated_answer_is_marked():
     result = generate_ai_comment({"x": 1}, consent=True, client=FakeClient(stop_reason="max_tokens"))
     assert "途中で終了" in result.text
@@ -167,6 +178,7 @@ def test_ai_page_default_is_local_only(monkeypatch):
     assert len(at.checkbox) == 0 and calls == []
 
 
+@needs_sdk
 def test_ai_page_requires_consent_before_sending(monkeypatch):
     calls = []
 
