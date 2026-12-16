@@ -1,0 +1,25 @@
+# このアプリの安全設定（README「セキュリティ」参照）
+
+[browser]
+# Streamlit の利用状況データを外部へ送信しない
+gatherUsageStats = false
+
+[server]
+# 自分のPCからのみアクセス可能にする（社内ネットワークやインターネットへ公開しない）
+address = "localhost"
+# アップロードできるファイルの上限（MB、1ファイルあたり）
+maxUploadSize = 50
+# 他サイトからの不正な送信を防ぐ保護（既定値だが明示）
+enableXsrfProtection = true
+
+[client]
+# 右上の「Deploy」（Streamlit Community Cloud へ公開する）ボタンなど、開発者向けメニューを隠す
+toolbarMode = "minimal"
+
+[theme]
+# 業務システム向けの落ち着いた配色（青系1色＋グレー）
+base = "light"
+primaryColor = "#2F6FB3"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4F6FA"
+textColor = "#1F2933"

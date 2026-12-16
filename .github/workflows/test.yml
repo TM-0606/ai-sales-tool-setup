@@ -1,0 +1,58 @@
+# 自動テスト：main への push と Pull Request のたびに、Windows と Ubuntu（Python 3.13）で実行する
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch: # Actions 画面から手動実行も可能
+
+# このワークフローはコードを読むだけ（書き込み・公開の権限は与えない）
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    name: pytest (${{ matrix.os }} / Python 3.13)
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    timeout-minutes: 20
+    env:
+      # 日本語のファイル名・メッセージを文字化けさせないため UTF-8 モードで動かす
+      PYTHONUTF8: "1"
+      # AI機能はテスト中も無効（テストは偽のクライアントを使い、外部APIへは接続しない）
+      SALES_AI_ENABLED: "0"
+    steps:
+      - name: ソースコードを取得
+        uses: actions/checkout@v7
+
+      - name: Python 3.13 を準備
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-ai.txt
+            requirements-dev.txt
+
+      - name: ライブラリをインストール
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt -r requirements-ai.txt -r requirements-dev.txt
+
+      - name: 静的チェック（ruff）
+        run: python -m ruff check .
+
+      - name: テストを実行（カバレッジ計測つき）
+        run: |
+          python -m coverage run --source=salesapp,sales -m pytest -ra
+          python -m coverage report

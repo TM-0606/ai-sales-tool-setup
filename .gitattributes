@@ -1,0 +1,16 @@
+# 改行コードをGit上で統一する（Windows / macOS / Linux 間での差分の混乱を防ぐ）
+* text=auto
+
+# Windows用のスクリプトはCRLFのまま扱う
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+
+# バイナリとして扱うもの
+*.png binary
+*.jpg binary
+*.xlsx binary
+*.ttf binary
+*.pdf binary
+
+# デモ用サンプルは「Windowsで作られたファイル」を再現するため、改行コード・文字コードを変換しない
+sample_data/v2/** -text

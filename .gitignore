@@ -1,0 +1,45 @@
+# ---- Python ----
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# ---- テスト・ツールのキャッシュ ----
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# ---- 秘密情報（このアプリでは使わないが、誤って置いた場合に備える） ----
+.env
+.env.*
+.streamlit/secrets.toml
+*.pem
+*.key
+
+# ---- 顧客データ・出力ファイル（実データの誤公開を防ぐ） ----
+# CSV はサンプル（架空データ）以外すべて除外する
+*.csv
+!sample_data/**/*.csv
+*.xlsx
+!sample_data/**/*.xlsx
+*.xls
+~$*
+
+# ---- ログ・一時ファイル ----
+*.log
+*.tmp
+*.bak
+
+# ---- OS・エディター・開発ツール ----
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+.claude/
