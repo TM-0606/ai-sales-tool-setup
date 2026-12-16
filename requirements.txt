@@ -1,7 +1,9 @@
-# 動作確認済みのバージョンに固定（2026-12-09 時点、Python 3.13）
+# 動作確認済みのバージョンに固定（2026-12-16 時点、Python 3.13）
 streamlit==1.68.0
 pandas==3.1.2
 openpyxl==3.1.5
+# Excel（XML）読込時に外部実体参照（XXE）などの攻撃を防ぐ。openpyxl が自動で使用する
+defusedxml==0.7.1
 # グラフ表示用（streamlit と一緒に入るが、app.py で直接使うため明記）
 altair==6.4.0
 # テスト用
