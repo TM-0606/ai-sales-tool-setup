@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import io
 from datetime import date, datetime
 
@@ -19,8 +20,11 @@ ROWS = [
 
 
 def csv_bytes(header: list[str], rows: list[list], encoding: str = "utf-8") -> bytes:
-    lines = [",".join(header)] + [",".join(str(v) for v in r) for r in rows]
-    return ("\n".join(lines) + "\n").encode(encoding)
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow(header)
+    writer.writerows(rows)
+    return buf.getvalue().encode(encoding)
 
 
 def xlsx_bytes(sheets: dict[str, list[list]], *, native_dates: bool = True) -> bytes:
