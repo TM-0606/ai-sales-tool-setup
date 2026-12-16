@@ -2,6 +2,12 @@
 
 [![tests](https://github.com/TM-0606/ai-sales-tool-setup/actions/workflows/test.yml/badge.svg)](https://github.com/TM-0606/ai-sales-tool-setup/actions/workflows/test.yml)
 
+
+
+https://github.com/user-attachments/assets/d840bb64-4ddd-42e1-b847-68bcd9472658
+
+
+
 ![ダッシュボード画面：架空のサンプルデータ3ファイル（CSV2・Excel1）を読み込み、総売上・売上明細件数・販売数量・平均明細金額・注文件数・平均注文額のKPIカードと、月別売上の棒グラフ・前年同月比の折れ線を表示している](docs/images/v2/02_dashboard.jpg)
 
 *画面は同梱の架空データ（`sample_data/v2/`）を読み込んだ状態です。実在の企業・店舗・取引とは関係ありません。*
@@ -76,10 +82,19 @@
 
 ## 5. デモ動画
 
-| 項目 | 状況 |
+v2（本システム）の操作動画は、このREADMEの冒頭にあります（約1分50秒・音声なし・同梱の架空データのみ使用）。
+
+| 場面 | 内容 |
 |---|---|
-| デモ動画（v2） | https://github.com/user-attachments/assets/d840bb64-4ddd-42e1-b847-68bcd9472658 |
-| デモ動画（v1） | v1（シンプル集計版）の操作動画：https://github.com/user-attachments/assets/846a5a43-effa-411d-a14f-b06e4d970046 |
+| ①〜③ | CSV（UTF-8・Shift_JIS）とExcelをまとめて取込 → 列名マッピング → データ品質チェック |
+| ④〜⑤ | ダッシュボード（KPI・月別推移・商品別ランキング・店舗別比較）と、期間・店舗の絞り込み |
+| ⑥ | Excel・PDFレポートの出力 |
+| ⑦ | AI分析（任意・既定は無効）の画面と、事実ベースの自動コメント |
+| ⑧ | 不正データのエラー表示（ファイル名・行番号・原因つき、集計しない） |
+
+v1（シンプル集計版）の操作動画：
+
+https://github.com/user-attachments/assets/846a5a43-effa-411d-a14f-b06e4d970046
 
 ## 6. 使用技術
 
@@ -257,7 +272,7 @@ GitHub Actions では `main` への push と Pull Request のたびに、Windows
 
 現時点では**未実装**です。
 
-- デモURLの公開とv2の操作動画の作成
+- デモURLの公開
 - 大量明細（10万行超）のExcelレポート出力の高速化（現在は明細シートを省略して対応）
 - 旧形式Excel（.xls）・マクロ付き（.xlsm）の読込
 - 返品（マイナス数量）・小数単価への対応
