@@ -1,4 +1,4 @@
 # AI分析（任意機能）を使う場合だけ追加でインストールする
 #   python -m pip install -r requirements.txt -r requirements-ai.txt
 # 基本機能（読込・集計・レポート）はこのライブラリがなくても動作する
-anthropic==2.21.0
+anthropic==2.23.0
