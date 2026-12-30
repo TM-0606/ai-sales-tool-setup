@@ -1,5 +1,5 @@
 # 動作確認済みのバージョンに固定（2026-12-16 時点、Python 3.13）
-streamlit==1.68.0
+streamlit==1.69.0
 pandas==3.1.2
 openpyxl==3.1.5
 # Excel（XML）読込時に外部実体参照（XXE）などの攻撃を防ぐ。openpyxl が自動で使用する
